@@ -192,6 +192,12 @@
         margin-right: 0.3em;
     }
 
+    /* Margin notes attach to a whole block, such as a code sample, so they
+       carry no reference number. */
+    .marginnote::before {
+        content: none;
+    }
+
     /* Desktop: sidenotes in the right margin */
     @media (min-width: 1025px) {
         .sidenote {
@@ -222,6 +228,21 @@
             color: var(--text-pale-color);
             border-left: 3px solid var(--primary-pale-color);
             background: var(--primary-decoration-color);
+        }
+
+        /* The note comes first in the markup so it can float beside the
+           block on desktop; here it reads better after the block. */
+        .sidenoted {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidenoted .marginnote {
+            order: 1;
+        }
+
+        .prose .sidenoted .codeblock {
+            margin-bottom: 0;
         }
     }
 </style>
