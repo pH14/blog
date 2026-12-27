@@ -102,7 +102,7 @@
         {% for post in blog_section.pages[:section.extra.recent_max] %}
         {% if post.extra.external_url %}
         <a class="post external-post" href="{{ post.extra.external_url }}" target="_blank" rel="noopener noreferrer">
-          <span>{{ post.title }} ↗</span>
+          <span>{{ post.title }} ↗&#xFE0E;</span>
           <span class="date">{% if post.extra.external_source %}<em class="external-source">{{ post.extra.external_source }}</em> · {% endif %}{{ post.date | date(format=date_format) }}</span>
         </a>
         {% else %}
