@@ -5,7 +5,7 @@ description = "Eight layers of agent security, from audit logs and host isolatio
 
 [extra]
 external_url = "https://hubspot.engineering/blog/a-layer-cake-approach-to-securing-agent-capabilities/"
-external_source = "HubSpot Engineering Blog"
+external_source = "HubSpot"
 toc = false
 comment = false
 +++
