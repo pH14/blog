@@ -1,4 +1,4 @@
-# serene v5.6.3
+# serene v6.0.0
 # docs: https://github.com/isunjn/serene/blob/latest/USAGE.md
 
 base_url = "https://pH14.dev"
@@ -39,13 +39,22 @@ anchors = "on"
 
 [extra]
 
-sections = [
-  { name = "posts", path = "/posts", is_external = false },
+nav = [
+  { name = "posts", path = "/posts" },
 ]
+
+name = "Paul Hemberger"
+bio = "Welcome. Despite the picture, I am not actually a dog. You are likely to find some writings about distributed systems and databases here."
+avatar = "img/avatar.jpeg"
+links = [
+    { name = "LinkedIn", icon = "linkedin", url = "https://www.linkedin.com/in/paulhemberger/" },
+    { name = "RSS", icon = "rss", url = "/feed.xml" },
+]
+
 blog_section_path = "/posts"
 
 back_link_text = "Back"
-force_theme = false
+color_scheme = "auto"
 
 footer_copyright = "© 2026 Paul Hemberger"
 footer_credits = false

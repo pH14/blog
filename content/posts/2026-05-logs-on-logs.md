@@ -22,7 +22,7 @@ Today, each `persist` shard's state is stored as a totally ordered log in the `C
 
 Each `persist` shard operates wholly independently, so write traffic to the `Consensus` store scales linearly with the number of `persist` shards. Materialize drives forward most of its objects at a fixed tick rate (e.g. 1Hz, 2Hz, 5Hz, etc), so it's quite easy to estimate the write throughput pushed to `Consensus` as `# shards * tick rate`.
 
-{{ figure(src="/img/diagrams/logs_on_logs_independent_writes.excalidraw.svg", alt="Architecture diagram showing how many objects in Materialize yield many independent persist shards, each performing expensive writes to the Consensus database.") }}
+{{ <figure src="/img/diagrams/logs_on_logs_independent_writes.excalidraw.svg" alt="Architecture diagram showing how many objects in Materialize yield many independent persist shards, each performing expensive writes to the Consensus database." /> }}
 
 As we can see in this diagram's example, we have four objects upstream, so this translates to four `persist` shards, each having state in independent, ordered logs.
 
@@ -40,7 +40,7 @@ Let's start exploring how we can turn that write scale factor of `O(# objects * 
 
 My first attempt at a `Consensus` implementation was focused purely on reducing write volume, and did so by batching all of the consensus traffic into periodic group commits to object storage.
 
-{{ figure(src="/img/diagrams/logs_on_logs_brokered_group_commit.excalidraw.svg", alt="Architecture diagram showing a brokered group commit, where persist shard traffic flows through a broker service that batches up writes to object storage, and serves reads from memory.") }}
+{{ <figure src="/img/diagrams/logs_on_logs_brokered_group_commit.excalidraw.svg" alt="Architecture diagram showing a brokered group commit, where persist shard traffic flows through a broker service that batches up writes to object storage, and serves reads from memory." /> }}
 
 In this design, each `persist` client is pointed at a `Consensus` implementation backed by a new broker service, and the broker service backs its durable state with a sequence of group commits against object storage.
 
@@ -84,7 +84,7 @@ Then, the _readers_ tail the log and perform state machine replication by applyi
 
 This means that a `persist` client to this system, in order to determine whether its compare-and-set operation succeeded, must first send its compare-and-set operation to a writer, who will write it into the log and give back a receipt saying in what position it was written, and _then ask a reader_ whether that specific compare-and-set was actually successfully applied or not.
 
-{{ figure(src="/img/diagrams/logs_on_logs_writer_reader_decomposition.excalidraw.svg", alt="Architecture diagram showing blind writes with concurrent writers appending to a shared log in object storage, with a reader tailing the log to materialize state") }}
+{{ <figure src="/img/diagrams/logs_on_logs_writer_reader_decomposition.excalidraw.svg" alt="Architecture diagram showing blind writes with concurrent writers appending to a shared log in object storage, with a reader tailing the log to materialize state" /> }}
 
 We can see in this diagram that two entries for a particular shard were given a compare-and-set expectation value of 59 and both written into the log. This type of duplicate entry would have been fatal in our previous design, but now it's a total non-issue. Both get written to the log. Readers accept the first one, and reject the second one. Sweet!
 
@@ -110,7 +110,7 @@ I have to say it took me a solid week of thinking about this problem to properly
 
 Let's redraw our picture with this latest update:
 
-{{ figure(src="/img/diagrams/logs_on_logs_a_persist_shard.excalidraw.svg", alt="Architecture diagram showing how the shared log from before can actually be implemented using a persist shard.") }}
+{{ <figure src="/img/diagrams/logs_on_logs_a_persist_shard.excalidraw.svg" alt="Architecture diagram showing how the shared log from before can actually be implemented using a persist shard." /> }}
 
 And now for some definitions, because this is going to get confusing otherwise:
 
@@ -124,7 +124,7 @@ And now for some definitions, because this is going to get confusing otherwise:
 
 Now that we have this neat Writer/Reader/log shard setup, we can make a small API simplification -- instead of the client needing to know how to discover Writers and Readers directly, we can put a small routing service in front of the log, and let the Router be the only interface to `persist-shared-log`. This minor simplification lets the client have a 1:1 relationship between `Consensus` methods and RPC calls, and makes it easier to evolve the backend independently from the clients which are likely to be deployed at a totally different cadence.
 
-{{ figure(src="/img/diagrams/logs_on_logs_router.excalidraw.svg", alt="Architecture diagram showing how we can put a router service in front so the client does not need to separately know of the writers and readers.") }}
+{{ <figure src="/img/diagrams/logs_on_logs_router.excalidraw.svg" alt="Architecture diagram showing how we can put a router service in front so the client does not need to separately know of the writers and readers." /> }}
 
 ## Level 4: Fixed Sharding Scheme
 
@@ -134,15 +134,15 @@ But of course, the point of this work is not to be reasonable, and while the sys
 
 And now that we have that router... well... we can start layering on all sorts of mischief behind the scenes.
 
-I can't resist. Let's add horizontal sharding.{% sidenote() %}We've made it to the part about sharding shards across shards!{% end %}
+I can't resist. Let's add horizontal sharding.{% <sidenote> %}We've made it to the part about sharding shards across shards!{% </sidenote> %}
 
 The simplest sharding scheme is to have a fixed number of log shards when the system is created, and hardcoding a routing of `hash(client shard) % num log shards`:
 
-{{ figure(src="/img/diagrams/logs_on_logs_fixed_sharding.excalidraw.svg", alt="Diagram of a fixed sharding scheme. The router directs requests to two different log shards, each with their own readers and writers.") }}
+{{ <figure src="/img/diagrams/logs_on_logs_fixed_sharding.excalidraw.svg" alt="Diagram of a fixed sharding scheme. The router directs requests to two different log shards, each with their own readers and writers." /> }}
 
 Now we can have N log shards for N times more throughput. The router itself is stateless, so we can also have as many of those as we want, too. When revisiting the number of durable writes we're performing, the system now scales as `O(# log shards * Writer flush rate)`.
 
-It is worth noting that while this sharding approach preserves total ordering of writes _per_ client shard, subdividing our writes across independent log shards removes the property of having a total ordering of writes _across_ client shards. A total ordering across client shards isn't a property asked for or used by `persist` today, but it's possible it could be valuable in the future -- as we've seen, total ordering within a distributed system is an incredibly powerful primitive -- so we shouldn't cast this aside lightly.{% sidenote() %}If we wanted to scale throughput while preserving a total ordering across client shards, we could instead look into striped writes across log shards. The Tango paper has some cool ideas here, though it gets complex very quickly.{% end %}
+It is worth noting that while this sharding approach preserves total ordering of writes _per_ client shard, subdividing our writes across independent log shards removes the property of having a total ordering of writes _across_ client shards. A total ordering across client shards isn't a property asked for or used by `persist` today, but it's possible it could be valuable in the future -- as we've seen, total ordering within a distributed system is an incredibly powerful primitive -- so we shouldn't cast this aside lightly.{% <sidenote> %}If we wanted to scale throughput while preserving a total ordering across client shards, we could instead look into striped writes across log shards. The Tango paper has some cool ideas here, though it gets complex very quickly.{% </sidenote> %}
 
 ## Level 5: Reconfigurable Sharding Scheme
 
@@ -154,7 +154,7 @@ Borrowing from this idea, we can define an epoch in `persist-shared-log` as deno
 
 To layer on this abstraction, we need a new system of record to record epochs, and some orchestrator that can spin up new log shards and spin down the old ones. For this, we introduce some new components:
 
-* The metashard: the durable store that contains our epochs / sharding information. We use another `persist` shard for this, naturally.{% sidenote() %}The shard that tells us how to shard shards across shards.{% end %}
+* The metashard: the durable store that contains our epochs / sharding information. We use another `persist` shard for this, naturally.{% <sidenote> %}The shard that tells us how to shard shards across shards.{% </sidenote> %}
 
 * The Meta service: the process that manages the metashard and orchestrates the writer / reader / log shard lifecycle.
 
@@ -162,7 +162,7 @@ To layer on this abstraction, we need a new system of record to record epochs, a
 
 Let's update our picture with these new services:
 
-{{ figure(src="/img/diagrams/logs_on_logs_reconfigurable_sharding.excalidraw.svg", alt="Architecture diagram showing how we can add in reconfigurable sharding by introducing a metashard that says which client shard ranges belong to which log shards.") }}
+{{ <figure src="/img/diagrams/logs_on_logs_reconfigurable_sharding.excalidraw.svg" alt="Architecture diagram showing how we can add in reconfigurable sharding by introducing a metashard that says which client shard ranges belong to which log shards." /> }}
 
 We're starting to see two layers emerge: the control plane (Meta service + metashard) and the data plane (router + writer + reader + log shards). If we nail the boundaries between them we should be able to have a neat and tidy story about how they interact.
 
@@ -188,7 +188,7 @@ Drilling in on that orchestration piece, the flow is pretty simple:
 
 So all the Meta service needs to orchestrate the Writers and Readers is just some thin interface to spin them up and down at the right times. While developing locally, I had a few implementations of this orchestration: one managed each Writer and Reader as Tokio tasks communicating over in-memory channels, the other managed each as OS processes communicating over Unix domain sockets. In a productionized version, one could imagine managing these through something fancier like Kubernetes StatefulSets and Services.
 
-{{ figure(src="/img/diagrams/logs_on_logs_reconfiguration_process.excalidraw.svg", alt="Diagram of the reconfiguration process orchestration, where the meta service spins up new log shards, waits for them to complete their log shard transition, and then spins down the old ones.") }}
+{{ <figure src="/img/diagrams/logs_on_logs_reconfiguration_process.excalidraw.svg" alt="Diagram of the reconfiguration process orchestration, where the meta service spins up new log shards, waits for them to complete their log shard transition, and then spins down the old ones." /> }}
 
 #### Log Shard Transition
 
@@ -203,7 +203,7 @@ The flow looks like this:
 5. Each Writer idempotently copies any data written between step (3) and the seal.
 6. The Meta service marks the reconfiguration as complete, and the Router starts sending traffic to the new Writers and Readers.
 
-{{ figure(src="/img/diagrams/logs_on_logs_reconfiguration_protocol.excalidraw.svg", alt="Diagram of the reconfiguration protocol, where source shards are sealed, data is copied into target log shards, and then the system starts writing into the target log shards.") }}
+{{ <figure src="/img/diagrams/logs_on_logs_reconfiguration_protocol.excalidraw.svg" alt="Diagram of the reconfiguration protocol, where source shards are sealed, data is copied into target log shards, and then the system starts writing into the target log shards." /> }}
 
 All of the coordination steps between the Meta service and Writer can be done through the `persist` interface on the log shards, so there are no direct RPCs needed between the Meta service and each Writer & Reader. This is another nice decoupling earned through a shared log architecture! The Writer and Reader processes never need to know the Meta service even exists, and the Meta service doesn't need to know anything about the Writer and Reader except for how to spin them up and down, leading to a very satisfying control vs data plane split.
 
@@ -215,7 +215,7 @@ Okay we have all our pieces: Control plane! Data plane! Reconfiguration! Router!
 
 Let's see how it all looks in one place:
 
-{{ figure(src="/img/diagrams/logs_on_logs_all_the_things.excalidraw.svg", alt="Diagram showing all components: routing layer, meta service and meta persist shard in the control plane; writers, readers, and log shards in the data plane.") }}
+{{ <figure src="/img/diagrams/logs_on_logs_all_the_things.excalidraw.svg" alt="Diagram showing all components: routing layer, meta service and meta persist shard in the control plane; writers, readers, and log shards in the data plane." /> }}
 
 Oooh, shiny.
 

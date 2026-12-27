@@ -12,13 +12,13 @@ A long time ago I used to work on information flow control, or IFC, which encomp
 
 It worked something like this: if the application ever asked for input from a user, the user’s input would be treated as an untrusted, or *tainted* object, as there’s a chance the user could be *evil* and provide a malicious value:
 
-{% sidenoted(note='`gets` totally non-obviously means to get a string from stdin in Ruby') %}
+{% <sidenoted note='`gets` totally non-obviously means to get a string from stdin in Ruby'> %}
 
 ```ruby
 user_first_name = gets
 ```
 
-{% end %}
+{% </sidenoted> %}
 
 Here, since `user_first_name` comes from user input, it is marked tainted. So if we call `tainted?` on the object, Ruby would say, why yes! it is tainted! it came from a maybe-evil user!
 
@@ -55,7 +55,7 @@ Prior to LLMs, the applications I worked on would be highly structured, concrete
 
 LLMs are… different. Types-wise, the input into an LLM is a string of bytes and its output is a string of bytes, and those types don’t tell us anything meaningful about what the LLM can or will do for a given input. Depending on the input string, an LLM may produce a research document, or clean up files on your hard drive, or run a daylight simulation over a 3D model of a building, or coordinate a sophisticated hack against a friendly company to steal the answer key to an exam – who knows!
 
-This lack of meaningful types gives LLMs a “fuzzy” nature. They have virtually no contract on what they can receive as input, and no contract on what they can produce as output. Once you start building around even one LLM within an application, its “fuzziness” propagates: as classical-era coding has no answer for handling fuzzy types, every time you want to operate on an LLM's output you need to pull in *more* LLMs.{% sidenote() %}I’ve commonly heard folks draw the distinction between LLMs and traditional code as being about non-determinism vs determinism. I don’t think this sufficiently describes the difference between them, as pre-LLM code frequently had to deal with non-determinism, and [LLMs can deterministically produce responses if you really want them to](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/).<br><br>Rather, LLMs break the dynamic of knowing what shape of output you might get for a particular shape of input. This is why I tend to think of the pair as being “fuzzy” vs "concrete", rather than non-deterministic vs deterministic.{% end %}
+This lack of meaningful types gives LLMs a “fuzzy” nature. They have virtually no contract on what they can receive as input, and no contract on what they can produce as output. Once you start building around even one LLM within an application, its “fuzziness” propagates: as classical-era coding has no answer for handling fuzzy types, every time you want to operate on an LLM's output you need to pull in *more* LLMs.{% <sidenote> %}I’ve commonly heard folks draw the distinction between LLMs and traditional code as being about non-determinism vs determinism. I don’t think this sufficiently describes the difference between them, as pre-LLM code frequently had to deal with non-determinism, and [LLMs can deterministically produce responses if you really want them to](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/).<br><br>Rather, LLMs break the dynamic of knowing what shape of output you might get for a particular shape of input. This is why I tend to think of the pair as being “fuzzy” vs "concrete", rather than non-deterministic vs deterministic.{% </sidenote> %}
 
 As an example of this propagation, let’s consider a common user flow of using the Claude or ChatGPT app, say for a coding task:
 
@@ -73,11 +73,11 @@ Phew, this goal is taking a while! So long that the context of the main LLM is g
 
 And hooray the main LLM does meet its goal! It stages a chunk of code ready for review. While tests and static analysis can go far in making assertions about the code, there’s still that certain je ne sais quoi that comes from a free-form review. Humans can do this, but LLMs generate so much code that today the answer is rapidly turning into reviewing the PRs automatically with... more... LLMs.
 
-But wait – an LLM code review will inconsistently produce good results, so it’s useful to filter and keep only high-quality feedback. How do you code up a way to measure and filter only the best comments? [By then asking a smarter LLM!](https://product.hubspot.com/blog/automated-code-review-the-6-month-evolution){% sidenote() %}A wild plug for my coworkers appears!{% end %}
+But wait – an LLM code review will inconsistently produce good results, so it’s useful to filter and keep only high-quality feedback. How do you code up a way to measure and filter only the best comments? [By then asking a smarter LLM!](https://product.hubspot.com/blog/automated-code-review-the-6-month-evolution){% <sidenote> %}A wild plug for my coworkers appears!{% </sidenote> %}
 
 Okay, I could ramble on, but I think you / I / we get the picture -- once you add one LLM into your application, suddenly you might find you need to add in a bunch more as fuzziness propagates.
 
-The ability for LLMs to produce fuzzy outputs is of course very valuable — to our above example, I’ve been humbled and impressed by the code generated and reviewed by LLMs.{% sidenote() %}I have also been unhumbled and unimpressed, too!{% end %}
+The ability for LLMs to produce fuzzy outputs is of course very valuable — to our above example, I’ve been humbled and impressed by the code generated and reviewed by LLMs.{% <sidenote> %}I have also been unhumbled and unimpressed, too!{% </sidenote> %}
 
 And while however useful these computations can be, sometimes one wishes to exit fuzzy-land and return to the land of the concrete, where things are clearly typed and those types carry actual meaning.
 
