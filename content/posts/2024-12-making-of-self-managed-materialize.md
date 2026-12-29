@@ -5,7 +5,7 @@ description = "The architectural decisions of how we made self-managed Materiali
 
 [extra]
 external_url = "https://materialize.com/blog/making-self-managed-materialize-flexible-deployments/"
-external_source = "Materialize Blog"
+external_source = "Materialize"
 toc = false
 comment = false
 +++

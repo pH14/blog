@@ -5,7 +5,7 @@ description = "Reflections from four years of building Materialize."
 
 [extra]
 external_url = "https://materialize.com/blog/four-thoughts-four-years-materialize/"
-external_source = "Materialize Blog"
+external_source = "Materialize"
 toc = false
 comment = false
 +++

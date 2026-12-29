@@ -11,7 +11,7 @@ repos:
 
   # Markdown linting
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.17.2
+    rev: v0.25.0
     hooks:
       - id: markdownlint-cli2
         files: ^content/.*\.md$
@@ -26,15 +26,15 @@ repos:
 
   # CSS linting (best practices + accessibility)
   - repo: https://github.com/thibaudcolas/pre-commit-stylelint
-    rev: v16.12.0
+    rev: v18.3.0
     hooks:
       - id: stylelint
         args: ["--fix"]
         types_or: [html, css]
         additional_dependencies:
-          - stylelint@16.12.0
-          - stylelint-config-standard@38.0.0
-          - postcss-html@1.8.0
+          - stylelint@18.3.0
+          - stylelint-config-standard@41.1.0
+          - postcss-html@2.0.1
 
   # Accessibility check on built site
   - repo: local
@@ -58,7 +58,7 @@ repos:
 
   # Basic file hygiene
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer

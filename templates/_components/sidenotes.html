@@ -1,0 +1,13 @@
+{% component sidenote() -%}
+<label class="margin-toggle sidenote-number"></label><span class="sidenote">{{ body | markdown(inline=true) | trim | safe }}</span>
+{%- endcomponent sidenote %}
+
+
+{% component sidenoted(note: string) -%}
+<div class="sidenoted">
+<div class="sidenote marginnote">{{ note | markdown(inline=true) | trim | safe }}</div>
+
+{{ body | safe }}
+
+</div>
+{%- endcomponent sidenoted %}

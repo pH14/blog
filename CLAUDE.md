@@ -1,6 +1,6 @@
 # Blog
 
-Personal blog at pH14.dev, built with Zola and the Serene theme, deployed on Cloudflare Pages.
+Personal blog at pH14.dev, built with Zola and the Serene theme, deployed on Cloudflare Pages. Requires Zola 0.23.4 or later.
 
 ## Local development
 
@@ -31,5 +31,5 @@ make list                  # show diagrams and render status
 Embed in a post:
 
 ```markdown
-{{ figure(src="/img/diagrams/<name>.svg", alt="description", width="600") }}
+{{ <figure src="/img/diagrams/<name>.svg" alt="description" width="600" /> }}
 ```
